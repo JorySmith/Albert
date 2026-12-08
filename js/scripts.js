@@ -6,7 +6,44 @@ $(function () {
   const popoverList = [...popoverTriggerList].map(
     (popoverTriggerEl) => new bootstrap.Popover(popoverTriggerEl)
   );
+
+  // Load and auto-save user principles (20–24) in localStorage
+  const principleBoxes = document.querySelectorAll(
+    'textarea[name^="principle-"]'
+  );
+
+  principleBoxes.forEach((textarea) => {
+    const storageKey = `albert_${textarea.name}`;
+
+    // Restore saved text on page load
+    const savedValue = localStorage.getItem(storageKey);
+    if (savedValue !== null) {
+      textarea.value = savedValue;
+    }
+
+    // Add a subtle "Saved locally" indicator below each textarea
+    const status = document.createElement("small");
+    status.className = "d-block mt-1";
+    status.style.opacity = "0";
+    status.style.transition = "opacity 0.3s ease";
+    status.textContent = "Saved locally";
+    textarea.insertAdjacentElement("afterend", status);
+
+    let fadeTimeout;
+
+    // Save automatically as the user types
+    textarea.addEventListener("input", () => {
+      localStorage.setItem(storageKey, textarea.value);
+
+      status.style.opacity = "0.75";
+      clearTimeout(fadeTimeout);
+      fadeTimeout = setTimeout(() => {
+        status.style.opacity = "0";
+      }, 1500);
+    });
+  });
 });
+
 $("a.prevent-default").click(function (e) {
   // Cancel the default action
   e.preventDefault();
